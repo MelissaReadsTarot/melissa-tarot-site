@@ -84,8 +84,8 @@ nav {
 .section-body { font-size:1.15rem; line-height:1.85; color:rgba(245,237,216,0.72); max-width:600px; }
 
 /* SERVICES */
-.services-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:2px; background:rgba(200,146,74,0.12); border:1px solid rgba(200,146,74,0.18); margin-top:56px; }
-.service-card { background:var(--dark); padding:52px 36px; text-align:center; cursor:pointer; text-decoration:none; color:inherit; display:block; position:relative; overflow:hidden; transition:background 0.35s; }
+.services-grid { display:flex; flex-wrap:wrap; gap:2px; background:rgba(200,146,74,0.12); border:1px solid rgba(200,146,74,0.18); margin-top:56px; }
+.service-card { flex:1 1 260px; background:var(--dark); padding:52px 36px; text-align:center; cursor:pointer; text-decoration:none; color:inherit; display:block; position:relative; overflow:hidden; transition:background 0.35s; }
 .service-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--gold); transform:scaleX(0); transition:transform 0.4s ease; }
 .service-card:hover { background:rgba(200,146,74,0.06); }
 .service-card:hover::after { transform:scaleX(1); }
@@ -279,6 +279,13 @@ footer { border-top:1px solid rgba(200,146,74,0.18); padding:52px 48px; text-ali
       <p style="font-family:'Cinzel Decorative',serif;font-size:1.1rem;color:var(--gold-light);margin-bottom:16px;">$99</p>
       <span class="btn">Schedule Now</span>
     </a>
+    <a href="#" class="service-card reveal" onclick="openModal('spells');return false;">
+      <span class="service-icon">🕯️</span>
+      <span class="service-name">Spells</span>
+      <p class="service-desc">Spell work cast for your intention, on its own or paired with tarot readings on your topic. Choose Sweetness, Love, Lust, Wealth, or Beauty.</p>
+      <p style="font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.1em;color:var(--gold-light);margin-bottom:16px;">$40 &nbsp;·&nbsp; $60 &nbsp;·&nbsp; $80</p>
+      <span class="btn">Choose a Spell</span>
+    </a>
     <a href="#" class="service-card reveal" onclick="openModal('classes');return false;">
       <span class="service-icon">✨</span>
       <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(13,8,5,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;">
@@ -356,6 +363,7 @@ footer { border-top:1px solid rgba(200,146,74,0.18); padding:52px 48px; text-ali
           <option>Past Life Regression Reading</option>
           <option>Entire Deck Reading</option>
           <option>TikTok Live Reading</option>
+          <option>Spell</option>
         </select>
       </div>
       <div class="form-field">
@@ -545,6 +553,7 @@ footer { border-top:1px solid rgba(200,146,74,0.18); padding:52px 48px; text-ali
     <li><a href="#" onclick="openModal('appointment');return false;">Book Appointment</a></li>
     <li><a href="#" onclick="openModal('classes');return false;">Online Classes</a></li>
     <li><a href="#" onclick="openModal('private');return false;">Private Reading</a></li>
+    <li><a href="#" onclick="openModal('spells');return false;">Spells</a></li>
     <li><a href="https://www.etsy.com/shop/MelissaReadsTarot" target="_blank">Etsy Shop</a></li>
     <li><a href="https://www.airbnb.com/rooms/1465204375131522175?unique_share_id=88caa1e8-2a01-40b9-9dcb-f1cfe2f5f61e&viralityEntryPoint=1&s=76" target="_blank">Airbnb</a></li>
     <li><a href="https://www.tiktok.com/@melissa_reads_tarot?_r=1&_t=ZT-96DSRbXXIZa" target="_blank">TikTok</a></li>
@@ -813,6 +822,82 @@ footer { border-top:1px solid rgba(200,146,74,0.18); padding:52px 48px; text-ali
   </div>
 </div>
 
+<!-- MODAL: Spells -->
+<div class="modal-overlay" id="modal-spells">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('spells')">✕</button>
+    <h3 class="modal-title">Spells</h3>
+    <p class="modal-sub">Choose your option and spell type, fill in your details, then complete your purchase.</p>
+
+    <div id="spells-list">
+      <div class="pick-option" onclick="selectSpell(this,'Spell with Before and After Readings','80')">
+        <div class="pick-row"><span class="pick-name">Spell with Before and After Readings</span><span class="pick-price">$80</span></div>
+        <p class="pick-desc">A tarot reading on your topic before the spell, the spell itself, and a second reading after.</p>
+      </div>
+      <div class="pick-option" onclick="selectSpell(this,'Spell with One Reading','60')">
+        <div class="pick-row"><span class="pick-name">Spell with One Reading</span><span class="pick-price">$60</span></div>
+        <p class="pick-desc">Your spell plus one tarot reading on your topic.</p>
+      </div>
+      <div class="pick-option" onclick="selectSpell(this,'Spell Only','40')">
+        <div class="pick-row"><span class="pick-name">Spell Only</span><span class="pick-price">$40</span></div>
+        <p class="pick-desc">Your chosen spell, without a reading.</p>
+      </div>
+    </div>
+
+    <div class="summary-bar" id="spell-summary">Selected: <span id="spell-summary-text"></span></div>
+
+    <div class="section-divider">
+    <p class="section-divider-label">Your Details &amp; Payment</p>
+    <form name="spell-request" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="spell-form">
+      <input type="hidden" name="form-name" value="spell-request">
+      <p style="display:none;"><label>Skip: <input name="bot-field"></label></p>
+      <input type="hidden" name="spell-option" id="spell-option" value="">
+      <input type="hidden" name="payment-method" id="spell-pay-method" value="">
+      <div class="form-field">
+        <label for="spell-type">Spell Type</label>
+        <select name="spell-type" id="spell-type" onchange="updateSpellSummary()" required>
+          <option value="" disabled selected>Select your spell</option>
+          <option>Sweetness</option>
+          <option>Love</option>
+          <option>Lust</option>
+          <option>Wealth</option>
+          <option>Beauty</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="spell-name">Your Name</label>
+        <input type="text" name="name" id="spell-name" placeholder="Your full name" required>
+      </div>
+      <div class="form-field">
+        <label for="spell-email">Your Email</label>
+        <input type="email" name="email" id="spell-email" placeholder="So Melissa can reach you" required>
+      </div>
+      <div class="form-field">
+        <label for="spell-intention">Your Topic or Intention</label>
+        <textarea name="intention" id="spell-intention" rows="3" placeholder="What is this spell for? Be as specific as you like..." required></textarea>
+      </div>
+      <div class="form-field">
+        <label for="spell-other">Name of Anyone Involved <span style="opacity:0.45;font-size:0.85em">(optional)</span></label>
+        <input type="text" name="other-person" id="spell-other" placeholder="e.g. partner, family member, friend...">
+      </div>
+
+      <div id="spell-pay-section" style="display:none;">
+        <p style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;">Choose How to Pay &amp; Submit</p>
+        <p style="font-size:0.82rem;color:rgba(245,237,216,0.5);font-style:italic;margin-bottom:14px;">Clicking a payment button below will submit your spell request <em>and</em> open your payment app. Please include your name and spell type in the payment note.</p>
+        <div class="pay-grid" style="margin-bottom:10px;">
+          <button type="submit" class="pay-btn spell-pay" style="border:none;cursor:pointer;" onclick="document.getElementById('spell-pay-method').value='Venmo'"><span style="font-size:1.2rem">💙</span>Venmo</button>
+          <button type="submit" class="pay-btn spell-pay" style="border:none;cursor:pointer;" onclick="document.getElementById('spell-pay-method').value='PayPal'"><span style="font-size:1.2rem">🅿️</span>PayPal</button>
+          <button type="submit" class="pay-btn spell-pay" style="border:none;cursor:pointer;" onclick="document.getElementById('spell-pay-method').value='Cash App'"><span style="font-size:1.2rem">💚</span>Cash App</button>
+          <button type="submit" class="pay-btn spell-pay" style="border:none;cursor:pointer;" onclick="document.getElementById('spell-pay-method').value='Square'"><span style="font-size:1.2rem">🟦</span>Square</button>
+        </div>
+      </div>
+
+      <button type="button" id="spell-continue-btn" class="btn btn-filled" style="width:100%;border:none;cursor:pointer;font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.2em;margin-top:18px;" onclick="showSpellPay()">Continue to Payment →</button>
+    </form>
+    </div>
+  </div>
+</div>
+
 <script>
 // PRIVATE READING FORM — unified submit + pay flow
 var _pendingPayUrl = '';
@@ -958,7 +1043,7 @@ function animateCounter(target) {
 // Hook counter increment to all payment buttons
 document.addEventListener('DOMContentLoaded', () => {
   loadCounter();
-  document.querySelectorAll('.pay-btn, a[href*="venmo"], a[href*="paypal"], a[href*="cash.app"], a[href*="square.link"]').forEach(btn => {
+  document.querySelectorAll('.pay-btn:not(.spell-pay), a[href*="venmo"], a[href*="paypal"], a[href*="cash.app"], a[href*="square.link"]').forEach(btn => {
     btn.addEventListener('click', () => {
       incrementCounter();
     });
@@ -1006,6 +1091,59 @@ function updateReadingSummary(name){
   document.getElementById('reading-summary').style.display = 'block';
 }
 
+// SPELLS
+var currentSpell = null;
+function selectSpell(el, name, amount) {
+  document.querySelectorAll('#spells-list .pick-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  currentSpell = { name: name, amount: parseInt(amount) };
+  updateSpellSummary();
+}
+function updateSpellSummary() {
+  if (!currentSpell) return;
+  var type = document.getElementById('spell-type').value;
+  document.getElementById('spell-summary-text').textContent = currentSpell.name + (type ? ' · ' + type : '') + ' — $' + currentSpell.amount;
+  document.getElementById('spell-summary').style.display = 'block';
+}
+function showSpellPay() {
+  if (!currentSpell) { alert('Please select a spell option first.'); return; }
+  if (!document.getElementById('spell-form').reportValidity()) return;
+  document.getElementById('spell-pay-section').style.display = 'block';
+  document.getElementById('spell-continue-btn').style.display = 'none';
+  document.getElementById('spell-pay-section').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+document.getElementById('spell-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var form = this;
+  var method = document.getElementById('spell-pay-method').value;
+  // Enter key can submit before the payment step is showing
+  if (!currentSpell || !method) { showSpellPay(); return; }
+  var amount = currentSpell.amount;
+  var withReading = amount !== 40;
+  document.getElementById('spell-option').value = currentSpell.name + ' — $' + amount;
+  var payUrl = {
+    'Venmo': 'https://venmo.com/code?user_id=2082708108869632501&created=1777945804',
+    'PayPal': 'https://www.paypal.me/melissareadstarot/' + amount,
+    'Cash App': 'https://cash.app/$ATXnurse80/' + amount,
+    'Square': 'https://square.link/u/PJCm8GcP'
+  }[method];
+  // Open the tab during the tap so phones don't block it as a pop-up
+  var payTab = window.open('', '_blank');
+  fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(new FormData(form)).toString()
+  })
+  .then(function(res) {
+    if (!res.ok) throw new Error('Form not accepted');
+    form.innerHTML = '<p style="text-align:center;font-family:\'Cinzel\',serif;font-size:0.95rem;letter-spacing:0.12em;color:var(--gold-light);padding:32px 0;">✶ Your spell request has been received! Opening your payment app now... 🕯️</p><p style="text-align:center;"><a class="btn" target="_blank" rel="noopener noreferrer" href="' + payUrl + '">Open ' + method + ' · $' + amount + '</a></p>';
+    if (withReading) incrementCounter();
+    if (payTab) payTab.location.href = payUrl;
+  })
+  .catch(function() {
+    if (payTab) payTab.close();
+    alert('Something went wrong. Please try again.');
+  });
+});
+
 // SELECT COURSE
 function selectCourse(el, name){
   document.querySelectorAll('#courses-list .pick-option').forEach(o=>o.classList.remove('selected'));
@@ -1041,6 +1179,17 @@ document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
     <input name="email">
     <input name="availability">
     <input name="notes">
+    <input name="payment-method">
+  </form>
+  <form name="spell-request" netlify data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="spell-request">
+    <input name="bot-field">
+    <input name="spell-option">
+    <input name="spell-type">
+    <input name="name">
+    <input name="email">
+    <input name="intention">
+    <input name="other-person">
     <input name="payment-method">
   </form>
   <form name="private-reading" netlify data-netlify="true" netlify-honeypot="bot-field">
